@@ -194,6 +194,8 @@ if (CONFIG.song.file) {
   /* The whole song is downloaded and decoded once, then played with Web Audio
      from the start point, looping back to it. No seeking over the network. */
   const from = CONFIG.song.start || 0;
+  /* iPhones mute Web Audio when the silent switch is on, unless the page says it's media playback. */
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
   const Ctx = window.AudioContext || window.webkitAudioContext;
   const ctx = new Ctx(), gain = ctx.createGain(); gain.gain.value = .5; gain.connect(ctx.destination);
   let buf = null, src = null, want = false;
