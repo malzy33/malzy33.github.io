@@ -34,6 +34,8 @@ h1{margin:0;font:800 clamp(30px,7vw,44px)/1.05 "Unbounded",sans-serif;letter-spa
 .badge{font-size:13px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--dim)}
 .badge b{color:var(--ink);font-weight:500}
 .bio{color:var(--dim);max-width:44ch;margin:14px auto 22px;white-space:pre-line}
+.bio span{opacity:0;transition:opacity .35s ease}
+.bio span.in{opacity:1}
 .socials{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:22px}
 .socials a,.socials button{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s;padding:0}
 .socials a:hover,.socials button:hover,.socials a:focus-visible,.socials button:focus-visible{transform:translateY(-3px);background:rgba(255,59,92,.16);box-shadow:0 0 20px rgba(255,59,92,.35);outline:none}
@@ -68,7 +70,7 @@ footer{margin-top:18px;font-size:13px;color:#6d6880}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);z-index:30;background:#1b1b28;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(max-width:600px){.card{padding:28px 18px 22px}.gallery{gap:6px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bio span{transition:opacity .35s ease!important}}
 </style>
 </head>
 <body>
@@ -151,7 +153,21 @@ if (CONFIG.avatar) { const av = $("av").style; av.backgroundImage = `url("${CONF
 else $("av").textContent = (CONFIG.name[0] || "?").toUpperCase();
 if (CONFIG.bgVideo) $("bgvid").src = CONFIG.bgVideo; else $("bgvid").remove();
 if (CONFIG.background) $("bgimg").style.backgroundImage = `url("${CONFIG.background}")`;
-$("bio").textContent = CONFIG.bio;
+/* each letter sits in place, invisible, until typeBio() fades it in */
+const bioChars = [...CONFIG.bio].map(c => { const e = document.createElement("span"); e.textContent = c; return e; });
+$("bio").append(...bioChars);
+let bioTyped = false;
+const typeBio = () => {
+  if (bioTyped) return; bioTyped = true;
+  let i = 0;
+  const step = () => {
+    if (i >= bioChars.length) return;
+    const e = bioChars[i++]; e.classList.add("in");
+    const c = e.textContent;
+    setTimeout(step, c === String.fromCharCode(10) || c === "." ? 320 : c === "," ? 180 : 35 + Math.random() * 35);
+  };
+  setTimeout(step, 500);
+};
 $("foot").textContent = CONFIG.footer;
 $("badges").innerHTML = CONFIG.badges.map(([e, t]) => `<span class="badge">${esc(e)} <b>${esc(t)}</b></span>`).join("");
 
@@ -223,6 +239,7 @@ if (CONFIG.song.file) {
 /* The song gets the connection first; the clips start once it's playing (or after a moment). */
 const enter = () => {
   $("enter").classList.add("gone");
+  typeBio();
   if (!audio) return playClips();
   audio.play().catch(() => {});
   let done = false;
