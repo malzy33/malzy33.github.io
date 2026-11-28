@@ -120,11 +120,11 @@ const CONFIG = {
   avatarSize: "", avatarPos: "",
   background: "media/fire2.jpg",
   bgVideo: "",
-  taglines: ["just chillin in QLD", "karting & bikes", "rust, robrun & siege", "add me on discord: EXOTIC"],
+  taglines: ["just chillin in QLD", "karting & bikes", "rust, robrun & siege", "add me on discord: exotic0118"],
   badges: [["📍","QLD, Australia"],["🏁","karting & bikes"],["🎮","Rust, Robrun & Siege"]],
   bio: "bikes are fun, karting's good.\nplay some rust, robrun and siege, mostly just chillin.",
   socials: [
-    {type:"discord", handle:"EXOTIC"},
+    {type:"discord", handle:"exotic0118", id:""},
     {type:"tiktok",  url:"https://www.tiktok.com/@malzy.33"}
   ],
   media: [
@@ -184,7 +184,7 @@ const typeBio = () => {
 $("foot").textContent = CONFIG.footer;
 $("badges").innerHTML = CONFIG.badges.map(([e, t]) => `<span class="badge">${esc(e)} <b>${esc(t)}</b></span>`).join("");
 
-$("socials").innerHTML = CONFIG.socials.map((s, i) => s.type === "discord"
+$("socials").innerHTML = CONFIG.socials.map(s => s.type === "discord" && s.id ? {...s, url: "https://discord.com/users/" + s.id} : s).map(s => s.type === "discord" && !s.url
   ? `<button data-copy="${esc(s.handle)}" title="Discord: ${esc(s.handle)} (click to copy)" aria-label="Copy Discord username">${svg("discord")}</button>`
   : `<a href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.type)}" aria-label="${esc(s.type)}">${svg(s.type)}</a>`).join("");
 
