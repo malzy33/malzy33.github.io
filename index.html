@@ -70,7 +70,6 @@ footer{margin-top:18px;font-size:13px;color:#6d6880}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);z-index:30;background:#1b1b28;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(max-width:600px){.card{padding:28px 18px 22px}.gallery{gap:6px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.bio span{transition:opacity .35s ease!important}}
 </style>
 </head>
 <body>
@@ -250,7 +249,7 @@ $("enter").addEventListener("click", enter);
 $("enter").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enter(); } });
 
 /* typing taglines */
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduce = false;   // animations always play, by choice
 if (reduce) $("typed").textContent = CONFIG.taglines[0] || "";
 else {
   let li = 0, ci = 0, del = false;
@@ -277,10 +276,12 @@ const sprite = col => { const c = document.createElement("canvas"); c.width = c.
   g.fillStyle = r; g.fillRect(0, 0, 32, 32); return c; };
 const glows = [sprite("rgba(255,120,70,.9)"), sprite("rgba(255,190,120,.8)")];
 const dots = Array.from({ length: 45 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 6 + 4, s: Math.random() * .0006 + .0002, k: Math.random() < .6 ? 0 : 1 }));
-const draw = () => {
+let lastT = 0;
+const draw = (t = 0) => {
+  const k = Math.min((t - lastT) / 16.7, 4); lastT = t;   // same speed on 60 and 240 Hz screens
   cx.clearRect(0, 0, W, H);
   for (const d of dots) {
-    d.y -= d.s; d.x += Math.sin(d.y * 20) * .0003;
+    d.y -= d.s * k; d.x += Math.sin(d.y * 20) * .0003 * k;
     if (d.y < -.02) { d.y = 1.02; d.x = Math.random(); }
     const z = d.r * dpr; cx.drawImage(glows[d.k], d.x * W - z / 2, d.y * H - z / 2, z, z);
   }
