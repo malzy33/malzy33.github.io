@@ -191,48 +191,26 @@ const PLAY = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l1
 const PAUSE = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
 let audio = null;
 if (CONFIG.song.file) {
-  /* The whole song is downloaded and decoded once, then played with Web Audio
-     from the start point, looping back to it. No seeking over the network. */
+  /* A plain audio element: works in every browser. It's started straight from the
+     "click to enter" click, jumps to the start point, and loops back to it. */
   const from = CONFIG.song.start || 0;
-  /* iPhones mute Web Audio when the silent switch is on, unless the page says it's media playback. */
-  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  const ctx = new Ctx(), gain = ctx.createGain(); gain.gain.value = .5; gain.connect(ctx.destination);
-  let buf = null, src = null, want = false;
-  const sync = () => { $("player").classList.toggle("playing", !audio.paused); $("play").innerHTML = audio.paused ? PLAY : PAUSE; };
-  const startSrc = () => {
-    if (src || !buf) return;
-    src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
-    src.loopStart = Math.min(from, buf.duration - 1); src.loopEnd = buf.duration;
-    src.connect(gain); src.start(0, src.loopStart);
-  };
-  /* Backup: if Web Audio can't load or decode the file, use a plain audio element. */
-  let el = null;
-  const useElement = () => {
-    if (el) return;
-    el = new Audio(CONFIG.song.file); el.volume = .5; el.preload = "auto";
-    const seek = () => { if (el.currentTime < from) { try { el.currentTime = from; } catch {} } };
-    el.addEventListener("loadedmetadata", seek); el.addEventListener("play", seek);
-    el.addEventListener("ended", () => { try { el.currentTime = from; } catch {} el.play().catch(() => {}); });
-    el.addEventListener("play", sync); el.addEventListener("pause", sync);
-    if (want) el.play().catch(() => {});
-  };
+  const el = new Audio(CONFIG.song.file + (from ? "#t=" + from : ""));
+  el.volume = .5; el.preload = "auto";
+  const seek = () => { if (el.currentTime < from - 0.5) { try { el.currentTime = from; } catch {} } };
+  el.addEventListener("loadedmetadata", seek); el.addEventListener("play", seek);
+  el.addEventListener("ended", () => { try { el.currentTime = from; } catch {} el.play().catch(() => {}); });
+  const sync = () => { $("player").classList.toggle("playing", !el.paused); $("play").innerHTML = el.paused ? PLAY : PAUSE; };
+  el.addEventListener("play", sync); el.addEventListener("pause", sync);
+  let want = false;
   audio = {
-    get paused() { return el ? el.paused : (!want || !src || ctx.state !== "running"); },
-    play() {
-      want = true;
-      if (el) return el.play();
-      const p = ctx.resume().then(() => { startSrc(); sync(); }); startSrc(); return p;
-    },
-    pause() { want = false; if (el) el.pause(); else ctx.suspend().then(sync); sync(); }
+    get paused() { return el.paused; },
+    play() { want = true; return el.play(); },
+    pause() { want = false; el.pause(); }
   };
-  const decode = a => new Promise((ok, bad) => { const r = ctx.decodeAudioData(a, ok, bad); if (r && r.then) r.then(ok, bad); });
-  const load = (tries) => fetch(CONFIG.song.file, { cache: "force-cache" })
-    .then(r => { if (!r.ok) throw new Error("http " + r.status); return r.arrayBuffer(); })
-    .then(decode)
-    .then(b => { buf = b; if (want) { startSrc(); sync(); } })
-    .catch(e => { console.warn("song via Web Audio failed:", e); tries > 0 ? setTimeout(() => load(tries - 1), 1500) : useElement(); });
-  load(1);
+  /* If the browser refused to start it, the next click anywhere tries again. */
+  document.addEventListener("pointerdown", e => {
+    if (want && el.paused && !e.target.closest("#play, #gallery, #zoom")) el.play().catch(() => {});
+  });
   $("player").hidden = false;
   $("song").textContent = CONFIG.song.title || "now playing";
   $("artist").textContent = CONFIG.song.artist || "";
