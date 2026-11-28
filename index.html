@@ -78,7 +78,8 @@ footer{margin-top:18px;font-size:13px;color:#6d6880}
 #zoom.on{display:grid}
 #zoom img,#zoom video{max-width:100%;max-height:90vh;border-radius:16px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);z-index:30;background:#1b1b28;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
-#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast a{color:#ffb27a}
+#toast.on{pointer-events:auto;opacity:1;transform:translateX(-50%) translateY(0)}
 @media(max-width:600px){.card{padding:28px 18px 22px}.row{--h:124px}.row.vids{--h:270px}.nav.l{left:-8px}.nav.r{right:-8px}}
 </style>
 </head>
@@ -189,6 +190,27 @@ $("socials").innerHTML = CONFIG.socials.map(s => s.type === "discord" && s.id ? 
   : `<a href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.type)}" aria-label="${esc(s.type)}">${svg(s.type)}</a>`).join("");
 
 const toast = msg => { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1800); };
+/* Discord: on a computer, open the app (already logged in) instead of the website's login page.
+   Phones open the app from the normal link by themselves. */
+const dc = CONFIG.socials.find(s => s.type === "discord" && s.id);
+const onPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
+if (dc && !onPhone) $("socials").addEventListener("click", e => {
+  if (!e.target.closest('a[href*="discord.com/users/"]')) return;
+  e.preventDefault();
+  toast("opening Discord…");
+  let left = false;
+  const gone = () => { left = true; };
+  addEventListener("blur", gone, { once: true });
+  const a = document.createElement("a"); a.href = "discord://-/users/" + dc.id; a.click();
+  setTimeout(() => {
+    removeEventListener("blur", gone);
+    if (left) return;
+    /* app didn't open: offer the website, and the name to add */
+    const t = $("toast"); clearTimeout(t._h);
+    t.innerHTML = `add <b>${esc(dc.handle)}</b> or <a href="https://discord.com/users/${esc(dc.id)}" target="_blank" rel="noopener">open in browser</a>`;
+    t.classList.add("on"); t._h = setTimeout(() => t.classList.remove("on"), 9000);
+  }, 2500);
+});
 $("socials").addEventListener("click", async e => {
   const b = e.target.closest("[data-copy]"); if (!b) return;
   try { await navigator.clipboard.writeText(b.dataset.copy); toast("Discord copied: " + b.dataset.copy); }
