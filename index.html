@@ -17,10 +17,10 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
-#bgimg{position:fixed;inset:0;background-size:cover;background-position:center 60%;filter:brightness(.5) saturate(1.1);z-index:0}
+#bgimg{position:fixed;inset:0;background-size:cover;background-position:center 38%;filter:brightness(.85) saturate(1.1);transform:scale(1.25);transform-origin:0 50%;z-index:0}
 #bgvid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:brightness(.35) saturate(1.2)}
-#fx{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-.vignette{position:fixed;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 40%,transparent 30%,rgba(0,0,0,.75));pointer-events:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+.vignette{position:fixed;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 40%,transparent 35%,rgba(0,0,0,.5));pointer-events:none}
 main{position:relative;z-index:2;min-height:100%;display:grid;place-items:center;padding:48px 16px}
 .card{width:min(640px,100%);background:var(--card);border:1px solid var(--line);border-radius:28px;padding:36px 28px 26px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03);text-align:center}
 .avatar{width:128px;height:128px;margin:0 auto 18px;border-radius:50%;padding:4px;background:conic-gradient(from 0deg,rgba(255,170,110,.55),rgba(255,255,255,.12),rgba(255,170,110,.55));animation:spin 6s linear infinite;box-shadow:0 0 24px rgba(255,140,70,.18)}
@@ -40,10 +40,20 @@ h1{margin:0;font:800 clamp(30px,7vw,44px)/1.05 "Unbounded",sans-serif;letter-spa
 .socials a,.socials button{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s;padding:0}
 .socials a:hover,.socials button:hover,.socials a:focus-visible,.socials button:focus-visible{transform:translateY(-3px);background:rgba(255,59,92,.16);box-shadow:0 0 20px rgba(255,59,92,.35);outline:none}
 .socials svg{width:22px;height:22px}
-.gallery{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px}
-.gallery figure{grid-column:span var(--sp,4);aspect-ratio:1;margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(160deg,#241322,#10101a);cursor:zoom-in;position:relative}
+.gallery{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.reel{position:relative}
+.row{--h:150px;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;border-radius:16px}
+.row::-webkit-scrollbar{display:none}
+.row.vids{--h:310px}
+.gallery figure{flex:none;height:var(--h);aspect-ratio:1;margin:0;scroll-snap-align:start;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(160deg,#241322,#10101a);cursor:zoom-in;position:relative}
+.gallery figure:focus-visible{outline:2px solid #ffb27a;outline-offset:-2px}
+.nav{position:absolute;top:50%;z-index:2;width:44px;height:44px;margin-top:-22px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(10,8,8,.72);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0;transition:opacity .2s}
+.nav.l{left:-14px}.nav.r{right:-14px}
+.nav:hover,.nav:focus-visible{background:rgba(190,85,30,.9);outline:none}
+.nav[disabled]{opacity:0;pointer-events:none}
 .gallery img,.gallery video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
-.gallery figure.v{grid-column:span var(--sv,6);aspect-ratio:9/16}
+.gallery figure.v{aspect-ratio:9/16}
+.gallery figure.v.wide{aspect-ratio:16/9;max-width:90%}
 .gallery .tag{position:absolute;left:6px;bottom:6px;font-size:13px;white-space:nowrap;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.55)}
 .gallery figure:hover img,.gallery figure:hover video{transform:scale(1.06)}
 .gallery .ph{position:absolute;inset:0;display:grid;place-items:center;color:#6d6880;font-size:13px}
@@ -69,7 +79,7 @@ footer{margin-top:18px;font-size:13px;color:#6d6880}
 #zoom img,#zoom video{max-width:100%;max-height:90vh;border-radius:16px}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);z-index:30;background:#1b1b28;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-@media(max-width:600px){.card{padding:28px 18px 22px}.gallery{gap:6px}}
+@media(max-width:600px){.card{padding:28px 18px 22px}.row{--h:124px}.row.vids{--h:270px}.nav.l{left:-8px}.nav.r{right:-8px}}
 </style>
 </head>
 <body>
@@ -88,7 +98,7 @@ footer{margin-top:18px;font-size:13px;color:#6d6880}
     <div class="badges" id="badges"></div>
     <p class="bio" id="bio"></p>
     <div class="socials" id="socials"></div>
-    <div class="gallery" id="gallery" aria-label="Photos"></div>
+    <div class="gallery" id="gallery" aria-label="Videos and photos"></div>
     <div class="player" id="player" hidden>
       <button id="play" aria-label="Play or pause music"></button>
       <div class="t"><span id="song"></span><small id="artist"></small></div>
@@ -108,7 +118,7 @@ const CONFIG = {
   name: "EXOTIC",
   avatar: "media/bike.webp",
   avatarSize: "", avatarPos: "",
-  background: "media/fire.jpg",
+  background: "media/fire2.jpg",
   bgVideo: "",
   taglines: ["just chillin in QLD", "karting & bikes", "rust, robrun & siege", "add me on discord: EXOTIC"],
   badges: [["📍","QLD, Australia"],["🏁","karting & bikes"],["🎮","Rust, Robrun & Siege"]],
@@ -121,9 +131,13 @@ const CONFIG = {
     {video:"media/clip1.mp4"},
     {video:"media/clip2.mp4"},
     {video:"media/clip3.mp4"},
+    {video:"media/clip4.mp4", wide:true},
+    {photo:"media/jump.jpg"},
     {photo:"media/bike-ute.jpg"},
     {photo:"media/kart2.jpg"},
     {photo:"media/kart1.jpg"},
+    {photo:"media/city.jpg"},
+    {photo:"media/fire2.jpg"},
     {photo:"media/fire.jpg"}
   ],
   song: {file:"media/never-sleep.mp3", title:"never sleep", artist:"comehelpglo", start:0},   // already trimmed to start 12s in
@@ -182,12 +196,20 @@ $("socials").addEventListener("click", async e => {
 });
 
 /* photos and clips */
-const nV = CONFIG.media.filter(m => m.video).length, nP = CONFIG.media.length - nV;
-const spanV = 12 / Math.min(Math.max(nV, 1), 3) | 0, spanP = 12 / Math.min(Math.max(nP, 1), 4) | 0;
-$("gallery").style.cssText = `--sv:${spanV};--sp:${spanP}`;
-$("gallery").innerHTML = CONFIG.media.map(m => m.video
-  ? `<figure class="v" tabindex="0" data-v="${esc(m.video)}"><video src="${esc(m.video)}" muted loop playsinline preload="none"></video><span class="tag">▶ sound</span></figure>`
-  : `<figure tabindex="0" data-p="${esc(m.photo)}"><img src="${esc(m.photo)}" alt="" loading="lazy"></figure>`).join("");
+const tile = m => m.video
+  ? `<figure class="v${m.wide ? " wide" : ""}" tabindex="0" data-v="${esc(m.video)}"><video src="${esc(m.video)}" muted loop playsinline preload="none"></video><span class="tag">▶ sound</span></figure>`
+  : `<figure tabindex="0" data-p="${esc(m.photo)}"><img src="${esc(m.photo)}" alt="" loading="lazy"></figure>`;
+const arrow = d => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const reel = (items, cls, name) => !items.length ? "" : `<div class="reel"><button class="nav l" aria-label="Previous ${name}">${arrow("M15 5l-7 7 7 7")}</button><div class="row ${cls}">${items.map(tile).join("")}</div><button class="nav r" aria-label="More ${name}">${arrow("M9 5l7 7-7 7")}</button></div>`;
+$("gallery").innerHTML = reel(CONFIG.media.filter(m => m.video), "vids", "videos") + reel(CONFIG.media.filter(m => m.photo), "pics", "photos");
+for (const r of document.querySelectorAll(".reel")) {
+  const row = r.querySelector(".row"), L = r.querySelector(".l"), R = r.querySelector(".r");
+  const by = d => row.scrollBy({ left: d * row.clientWidth * .8, behavior: "smooth" });
+  L.addEventListener("click", () => by(-1)); R.addEventListener("click", () => by(1));
+  row.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); by(e.key === "ArrowRight" ? 1 : -1); } });
+  const ends = () => { L.disabled = row.scrollLeft < 4; R.disabled = row.scrollLeft + row.clientWidth > row.scrollWidth - 4; };
+  row.addEventListener("scroll", ends, { passive: true }); addEventListener("resize", ends); ends();
+}
 const open = f => {
   const z = $("zoom");
   z.innerHTML = f.dataset.v ? `<video src="${esc(f.dataset.v)}" controls autoplay playsinline></video>` : `<img src="${esc(f.dataset.p)}" alt="">`;
@@ -199,7 +221,9 @@ $("gallery").addEventListener("click", e => { const f = e.target.closest("figure
 $("gallery").addEventListener("keydown", e => { const f = e.target.closest("figure"); if (f && e.key === "Enter") open(f); });
 $("zoom").addEventListener("click", e => { if (e.target.id === "zoom") close(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
-const playClips = () => { document.querySelectorAll("#gallery video, #bgvid").forEach((v, i) => setTimeout(() => v.play().catch(() => {}), i * 400)); };
+/* only the clips you can see are playing */
+const clipWatch = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause(); }, { threshold: .15 });
+const playClips = () => { for (const v of document.querySelectorAll("#gallery video")) clipWatch.observe(v); const b = $("bgvid"); if (b) b.play().catch(() => {}); };
 
 /* music */
 const PLAY = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
@@ -249,9 +273,8 @@ $("enter").addEventListener("click", enter);
 $("enter").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enter(); } });
 
 /* typing taglines */
-const reduce = false;   // animations always play, by choice
-if (reduce) $("typed").textContent = CONFIG.taglines[0] || "";
-else {
+/* animations always play, by choice */
+{
   let li = 0, ci = 0, del = false;
   const tick = () => {
     const w = CONFIG.taglines[li] || "";
@@ -265,27 +288,36 @@ else {
   tick();
 }
 
-/* drifting embers: glow drawn once into small images, so each frame is cheap */
+/* falling embers: glow drawn once into small images, so each frame is cheap */
 const cv = $("fx"), cx = cv.getContext("2d");
 const dpr = Math.min(devicePixelRatio || 1, 1.5);
 let W, H;
 const size = () => { W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr; };
 size(); addEventListener("resize", size);
-const sprite = col => { const c = document.createElement("canvas"); c.width = c.height = 32; const g = c.getContext("2d");
-  const r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, col); r.addColorStop(.25, col); r.addColorStop(1, "rgba(0,0,0,0)");
-  g.fillStyle = r; g.fillRect(0, 0, 32, 32); return c; };
-const glows = [sprite("rgba(255,120,70,.9)"), sprite("rgba(255,190,120,.8)")];
-const dots = Array.from({ length: 45 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 6 + 4, s: Math.random() * .0006 + .0002, k: Math.random() < .6 ? 0 : 1 }));
+const sprite = (core, glow) => { const c = document.createElement("canvas"); c.width = c.height = 48; const g = c.getContext("2d");
+  const r = g.createRadialGradient(24, 24, 0, 24, 24, 24); r.addColorStop(0, core); r.addColorStop(.18, core); r.addColorStop(.3, glow); r.addColorStop(1, "rgba(255,60,0,0)");
+  g.fillStyle = r; g.fillRect(0, 0, 48, 48); return c; };
+const glows = [sprite("#ffd9a0", "rgba(255,120,30,.55)"), sprite("#ff9a4a", "rgba(255,70,10,.5)"), sprite("#ff6a2a", "rgba(200,40,5,.45)")];
+/* z: 0 far away (small, slow, dim) to 1 close (big, fast, bright) */
+const dots = Array.from({ length: 80 }, () => { const z = Math.random() ** 2; return {
+  x: Math.random(), y: Math.random(), z, r: 5 + z * 13, v: .035 + z * .085 + Math.random() * .02,
+  p: Math.random() * 6.28, f: .6 + Math.random() * 1.2, k: Math.random() * 3 | 0 }; });
 let lastT = 0;
 const draw = (t = 0) => {
-  const k = Math.min((t - lastT) / 16.7, 4); lastT = t;   // same speed on 60 and 240 Hz screens
+  const dt = Math.min((t - lastT) / 1000, .07), now = t / 1000; lastT = t;   // same speed on every screen
+  const wind = Math.sin(now * .25) * .012;
   cx.clearRect(0, 0, W, H);
+  cx.globalCompositeOperation = "lighter";
   for (const d of dots) {
-    d.y -= d.s * k; d.x += Math.sin(d.y * 20) * .0003 * k;
-    if (d.y < -.02) { d.y = 1.02; d.x = Math.random(); }
-    const z = d.r * dpr; cx.drawImage(glows[d.k], d.x * W - z / 2, d.y * H - z / 2, z, z);
+    d.y += d.v * dt;
+    d.x += (wind + Math.sin(now * d.f + d.p) * .016) * dt * (1 + d.z);
+    if (d.y > 1.04) { d.y = -.04; d.x = Math.random(); }
+    if (d.x < -.04) d.x = 1.04; else if (d.x > 1.04) d.x = -.04;
+    const q = d.r * dpr, cool = 1 - d.y * .45;   // they cool down as they fall
+    cx.globalAlpha = (.4 + d.z * .6) * cool * (.75 + .25 * Math.sin(now * 5 * d.f + d.p));
+    cx.drawImage(glows[d.k], d.x * W - q / 2, d.y * H - q / 2, q, q);
   }
-  if (!reduce) requestAnimationFrame(draw);
+  requestAnimationFrame(draw);
 };
 draw();
 }
