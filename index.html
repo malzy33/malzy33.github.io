@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EXOTIC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: moody, personal, a little flashy, like a profile card you'd flex in a Discord bio
+   IDEA: a glowing trading card / ID badge floating in a dark room
+   PICTURE: your avatar in a glowing ring, drifting embers behind, a photo strip below
+   COLOUR and TYPE: near-black #07070c, ember red #ff3b5c, kart blue #5aa9ff; Unbounded for the name, Space Grotesk for text
+   LAYOUT: one centred card on a full-screen animated background; "click to enter" first */
+:root{color-scheme:dark;--bg:#07070c;--card:rgba(18,18,28,.62);--ink:#f3f1f7;--dim:#a9a6b8;--acc:#ff3b5c;--gold:#5aa9ff;--line:rgba(255,255,255,.09)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+#bgimg{position:fixed;inset:0;background-size:cover;background-position:center 60%;filter:brightness(.5) saturate(1.1);z-index:0}
+#bgvid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:brightness(.35) saturate(1.2)}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.vignette{position:fixed;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 40%,transparent 30%,rgba(0,0,0,.75));pointer-events:none}
+main{position:relative;z-index:2;min-height:100%;display:grid;place-items:center;padding:48px 16px}
+.card{width:min(640px,100%);background:var(--card);border:1px solid var(--line);border-radius:28px;padding:36px 28px 26px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03);text-align:center;transition:transform .25s ease;transform-style:preserve-3d}
+.avatar{width:128px;height:128px;margin:0 auto 18px;border-radius:50%;padding:4px;background:conic-gradient(from 0deg,rgba(255,170,110,.55),rgba(255,255,255,.12),rgba(255,170,110,.55));animation:spin 6s linear infinite;box-shadow:0 0 24px rgba(255,140,70,.18)}
+.avatar>div{width:100%;height:100%;border-radius:50%;background:#14141f center/cover;border:4px solid var(--bg);animation:spin 6s linear infinite reverse;display:grid;place-items:center;font:800 44px "Unbounded",sans-serif;color:var(--acc)}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{margin:0;font:800 clamp(30px,7vw,44px)/1.05 "Unbounded",sans-serif;letter-spacing:-.01em;color:#ece6e1;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.typed{min-height:1.6em;margin:10px 0 4px;color:#d2b49c;font-weight:500}
+.typed::after{content:"|";margin-left:2px;animation:blink 1s steps(1) infinite;color:var(--ink)}
+@keyframes blink{50%{opacity:0}}
+.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:14px 0 6px}
+.badge{font-size:13px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--dim)}
+.badge b{color:var(--ink);font-weight:500}
+.bio{color:var(--dim);max-width:44ch;margin:14px auto 22px;white-space:pre-line}
+.socials{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:22px}
+.socials a,.socials button{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);cursor:pointer;transition:transform .15s,background .15s,box-shadow .15s;padding:0}
+.socials a:hover,.socials button:hover,.socials a:focus-visible,.socials button:focus-visible{transform:translateY(-3px);background:rgba(255,59,92,.16);box-shadow:0 0 20px rgba(255,59,92,.35);outline:none}
+.socials svg{width:22px;height:22px}
+.gallery{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px}
+.gallery figure{grid-column:span var(--sp,4);aspect-ratio:1;margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:linear-gradient(160deg,#241322,#10101a);cursor:zoom-in;position:relative}
+.gallery img,.gallery video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.gallery figure.v{grid-column:span var(--sv,6);aspect-ratio:9/16}
+.gallery .tag{position:absolute;left:6px;bottom:6px;font-size:13px;white-space:nowrap;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.55)}
+.gallery figure:hover img,.gallery figure:hover video{transform:scale(1.06)}
+.gallery .ph{position:absolute;inset:0;display:grid;place-items:center;color:#6d6880;font-size:13px}
+.player{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 14px;border-radius:16px;background:rgba(0,0,0,.3);border:1px solid var(--line);text-align:left}
+.player[hidden]{display:none}
+.player button{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--acc);color:#fff;cursor:pointer;display:grid;place-items:center}
+.player button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.player .t{flex:1;font-size:14px;overflow:hidden}
+.player .t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .t small{color:var(--dim);font-size:13px}
+.bars{display:flex;gap:3px;align-items:flex-end;height:18px}
+.bars i{width:3px;background:var(--gold);border-radius:2px;height:4px}
+.playing .bars i{animation:eq .8s ease-in-out infinite alternate}
+.bars i:nth-child(2){animation-delay:.2s}.bars i:nth-child(3){animation-delay:.4s}.bars i:nth-child(4){animation-delay:.1s}
+@keyframes eq{to{height:18px}}
+footer{margin-top:18px;font-size:13px;color:#6d6880}
+#enter{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(5,5,9,.92);cursor:pointer;transition:opacity .6s}
+#enter p{font:700 clamp(18px,4vw,26px) "Unbounded",sans-serif;letter-spacing:.02em;animation:pulse 2s ease-in-out infinite;margin:0;padding:20px}
+@keyframes pulse{50%{opacity:.4;text-shadow:0 0 24px var(--acc)}}
+#enter.gone{opacity:0;pointer-events:none}
+#zoom{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);display:none;place-items:center;padding:20px;cursor:zoom-out}
+#zoom.on{display:grid}
+#zoom img,#zoom video{max-width:100%;max-height:90vh;border-radius:16px}
+#toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);z-index:30;background:#1b1b28;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:600px){.card{padding:28px 18px 22px}.gallery{gap:6px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bgimg"></div>
+<video id="bgvid" muted loop playsinline preload="auto" aria-hidden="true"></video>
+<canvas id="fx"></canvas>
+<div class="vignette"></div>
+
+<div id="enter" role="button" tabindex="0" aria-label="Enter the page"><p>click to enter</p></div>
+
+<main>
+  <div class="card" id="card">
+    <div class="avatar"><div id="av"></div></div>
+    <h1 id="name"></h1>
+    <div class="typed" id="typed" aria-live="polite"></div>
+    <div class="badges" id="badges"></div>
+    <p class="bio" id="bio"></p>
+    <div class="socials" id="socials"></div>
+    <div class="gallery" id="gallery" aria-label="Photos"></div>
+    <div class="player" id="player" hidden>
+      <button id="play" aria-label="Play or pause music"></button>
+      <div class="t"><span id="song"></span><small id="artist"></small></div>
+      <div class="bars"><i></i><i></i><i></i><i></i></div>
+    </div>
+    <footer id="foot"></footer>
+  </div>
+</main>
+
+<div id="zoom" role="dialog" aria-label="Photo or video"></div>
+<div id="toast"></div>
+
+<script>
+{
+/* ======== EDIT YOUR STUFF HERE ======== */
+const CONFIG = {
+  name: "EXOTIC",
+  avatar: "media/bike.webp",
+  avatarSize: "", avatarPos: "",
+  background: "media/fire.jpg",
+  bgVideo: "",
+  taglines: ["just chillin in QLD", "karting & bikes", "rust, robrun & siege", "add me on discord: EXOTIC"],
+  badges: [["📍","QLD, Australia"],["🏁","karting & bikes"],["🎮","Rust, Robrun & Siege"]],
+  bio: "bikes are fun, karting's good.\nplay some rust, robrun and siege, mostly just chillin.",
+  socials: [
+    {type:"discord", handle:"EXOTIC"},
+    {type:"tiktok",  url:"https://www.tiktok.com/@malzy.33"}
+  ],
+  media: [
+    {video:"media/clip1.mp4"},
+    {video:"media/clip2.mp4"},
+    {video:"media/clip3.mp4"},
+    {photo:"media/bike-ute.jpg"},
+    {photo:"media/kart2.jpg"},
+    {photo:"media/kart1.jpg"},
+    {photo:"media/fire.jpg"}
+  ],
+  song: {file:"media/never-sleep.mp4", title:"never sleep", artist:"comehelpglo", start:12},
+  footer: "@malzy.33 on tiktok"
+};
+/* ====================================== */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const ICONS = {
+  discord:'<path fill="currentColor" d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1.1a15.6 15.6 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.4 1.6 17.3A17 17 0 0 0 6.8 20l1.1-1.8c-.6-.2-1.2-.5-1.8-.9l.4-.3a12 12 0 0 0 11 0l.4.3c-.6.4-1.2.7-1.8.9l1.1 1.8a17 17 0 0 0 5.2-2.7c.4-4.5-.7-8.5-3.1-12ZM8.5 14.9c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Zm7 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1Z"/>',
+  tiktok:'<path fill="currentColor" d="M16.6 2h-3.3v13.2a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9a6.3 6.3 0 1 0 5.3 6.2V8.6a7.6 7.6 0 0 0 4.4 1.4V6.7a4.4 4.4 0 0 1-4.4-4.4Z"/>',
+  instagram:'<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1.3" fill="currentColor"/>',
+  youtube:'<rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="M10 9v6l5-3z" fill="#07070c"/>',
+  spotify:'<circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7 9.5c3.5-1 7.3-.7 10 .9M7.6 12.7c2.9-.8 5.8-.5 8.2.8M8.2 15.6c2.3-.6 4.5-.4 6.4.6" fill="none" stroke="#07070c" stroke-width="1.6" stroke-linecap="round"/>',
+  twitter:'<path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+};
+const svg = t => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[t] || ICONS.link}</svg>`;
+
+/* fill the card */
+$("name").textContent = CONFIG.name;
+document.title = CONFIG.name;
+if (CONFIG.avatar) { const av = $("av").style; av.backgroundImage = `url("${CONFIG.avatar}")`; if (CONFIG.avatarSize) { av.backgroundSize = CONFIG.avatarSize; av.backgroundPosition = CONFIG.avatarPos; } }
+else $("av").textContent = (CONFIG.name[0] || "?").toUpperCase();
+if (CONFIG.bgVideo) $("bgvid").src = CONFIG.bgVideo; else $("bgvid").remove();
+if (CONFIG.background) $("bgimg").style.backgroundImage = `url("${CONFIG.background}")`;
+$("bio").textContent = CONFIG.bio;
+$("foot").textContent = CONFIG.footer;
+$("badges").innerHTML = CONFIG.badges.map(([e, t]) => `<span class="badge">${esc(e)} <b>${esc(t)}</b></span>`).join("");
+
+$("socials").innerHTML = CONFIG.socials.map((s, i) => s.type === "discord"
+  ? `<button data-copy="${esc(s.handle)}" title="Discord: ${esc(s.handle)} (click to copy)" aria-label="Copy Discord username">${svg("discord")}</button>`
+  : `<a href="${esc(s.url)}" target="_blank" rel="noopener" title="${esc(s.type)}" aria-label="${esc(s.type)}">${svg(s.type)}</a>`).join("");
+
+const toast = msg => { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1800); };
+$("socials").addEventListener("click", async e => {
+  const b = e.target.closest("[data-copy]"); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); toast("Discord copied: " + b.dataset.copy); }
+  catch { toast("Discord: " + b.dataset.copy); }
+});
+
+/* photos and clips */
+const nV = CONFIG.media.filter(m => m.video).length, nP = CONFIG.media.length - nV;
+const spanV = 12 / Math.min(Math.max(nV, 1), 3) | 0, spanP = 12 / Math.min(Math.max(nP, 1), 4) | 0;
+$("gallery").style.cssText = `--sv:${spanV};--sp:${spanP}`;
+$("gallery").innerHTML = CONFIG.media.map(m => m.video
+  ? `<figure class="v" tabindex="0" data-v="${esc(m.video)}"><video src="${esc(m.video)}" muted loop playsinline preload="metadata"></video><span class="tag">▶ sound</span></figure>`
+  : `<figure tabindex="0" data-p="${esc(m.photo)}"><img src="${esc(m.photo)}" alt="" loading="lazy"></figure>`).join("");
+const open = f => {
+  const z = $("zoom");
+  z.innerHTML = f.dataset.v ? `<video src="${esc(f.dataset.v)}" controls autoplay playsinline></video>` : `<img src="${esc(f.dataset.p)}" alt="">`;
+  z.classList.add("on");
+  const v = z.querySelector("video"); if (v) { if (audio) audio.pause(); v.play().catch(() => {}); }
+};
+const close = () => { const z = $("zoom"); z.classList.remove("on"); z.innerHTML = ""; };
+$("gallery").addEventListener("click", e => { const f = e.target.closest("figure"); if (f) open(f); });
+$("gallery").addEventListener("keydown", e => { const f = e.target.closest("figure"); if (f && e.key === "Enter") open(f); });
+$("zoom").addEventListener("click", e => { if (e.target.id === "zoom") close(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+const playClips = () => { for (const v of document.querySelectorAll("#gallery video, #bgvid")) v.play().catch(() => {}); };
+
+/* music */
+const PLAY = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+const PAUSE = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
+let audio = null;
+if (CONFIG.song.file) {
+  /* The whole song is downloaded and decoded once, then played with Web Audio
+     from the start point, looping back to it. No seeking over the network. */
+  const from = CONFIG.song.start || 0;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  const ctx = new Ctx(), gain = ctx.createGain(); gain.gain.value = .5; gain.connect(ctx.destination);
+  let buf = null, src = null, want = false;
+  const sync = () => { $("player").classList.toggle("playing", !audio.paused); $("play").innerHTML = audio.paused ? PLAY : PAUSE; };
+  const startSrc = () => {
+    if (src || !buf) return;
+    src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    src.loopStart = Math.min(from, buf.duration - 1); src.loopEnd = buf.duration;
+    src.connect(gain); src.start(0, src.loopStart);
+  };
+  /* Backup: if Web Audio can't load or decode the file, use a plain audio element. */
+  let el = null;
+  const useElement = () => {
+    if (el) return;
+    el = new Audio(CONFIG.song.file); el.volume = .5; el.preload = "auto";
+    const seek = () => { if (el.currentTime < from) { try { el.currentTime = from; } catch {} } };
+    el.addEventListener("loadedmetadata", seek); el.addEventListener("play", seek);
+    el.addEventListener("ended", () => { try { el.currentTime = from; } catch {} el.play().catch(() => {}); });
+    el.addEventListener("play", sync); el.addEventListener("pause", sync);
+    if (want) el.play().catch(() => {});
+  };
+  audio = {
+    get paused() { return el ? el.paused : (!want || !src || ctx.state !== "running"); },
+    play() {
+      want = true;
+      if (el) return el.play();
+      const p = ctx.resume().then(() => { startSrc(); sync(); }); startSrc(); return p;
+    },
+    pause() { want = false; if (el) el.pause(); else ctx.suspend().then(sync); sync(); }
+  };
+  const decode = a => new Promise((ok, bad) => { const r = ctx.decodeAudioData(a, ok, bad); if (r && r.then) r.then(ok, bad); });
+  const load = (tries) => fetch(CONFIG.song.file, { cache: "force-cache" })
+    .then(r => { if (!r.ok) throw new Error("http " + r.status); return r.arrayBuffer(); })
+    .then(decode)
+    .then(b => { buf = b; if (want) { startSrc(); sync(); } })
+    .catch(e => { console.warn("song via Web Audio failed:", e); tries > 0 ? setTimeout(() => load(tries - 1), 1500) : useElement(); });
+  load(1);
+  $("player").hidden = false;
+  $("song").textContent = CONFIG.song.title || "now playing";
+  $("artist").textContent = CONFIG.song.artist || "";
+  $("play").innerHTML = PLAY;
+  $("play").addEventListener("click", () => { audio.paused ? audio.play().catch(() => {}) : audio.pause(); });
+}
+
+/* click to enter */
+const enter = () => { $("enter").classList.add("gone"); playClips(); if (audio) audio.play().catch(() => {}); };
+$("enter").addEventListener("click", enter);
+$("enter").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); enter(); } });
+
+/* typing taglines */
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (reduce) $("typed").textContent = CONFIG.taglines[0] || "";
+else {
+  let li = 0, ci = 0, del = false;
+  const tick = () => {
+    const w = CONFIG.taglines[li] || "";
+    ci += del ? -1 : 1;
+    $("typed").textContent = w.slice(0, ci);
+    let d = del ? 40 : 85;
+    if (!del && ci >= w.length) { del = true; d = 1600; }
+    else if (del && ci <= 0) { del = false; li = (li + 1) % CONFIG.taglines.length; d = 300; }
+    setTimeout(tick, d);
+  };
+  tick();
+}
+
+/* card tilt */
+const card = $("card");
+if (!reduce && matchMedia("(hover: hover)").matches) {
+  addEventListener("mousemove", e => {
+    const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5;
+    card.style.transform = `perspective(900px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg)`;
+  });
+}
+
+/* drifting embers */
+const cv = $("fx"), cx = cv.getContext("2d");
+let W, H, dots = [];
+const size = () => { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; };
+size(); addEventListener("resize", size);
+for (let i = 0; i < 70; i++) dots.push({ x: Math.random(), y: Math.random(), r: Math.random() * 2 + .5, s: Math.random() * .0006 + .0002, h: Math.random() < .7 });
+const draw = () => {
+  cx.clearRect(0, 0, W, H);
+  for (const d of dots) {
+    d.y -= d.s; d.x += Math.sin(d.y * 20) * .0003;
+    if (d.y < -.02) { d.y = 1.02; d.x = Math.random(); }
+    cx.beginPath(); cx.arc(d.x * W, d.y * H, d.r * devicePixelRatio, 0, 7);
+    cx.fillStyle = d.h ? "rgba(255,59,92,.55)" : "rgba(90,169,255,.55)";
+    cx.shadowBlur = 12; cx.shadowColor = cx.fillStyle; cx.fill();
+  }
+  if (!reduce) requestAnimationFrame(draw);
+};
+draw();
+}
+</script>
+</body>
+</html>
