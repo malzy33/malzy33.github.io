@@ -200,6 +200,14 @@ footer{margin-top:18px;font-size:13px;color:#a8978a}
 
 <script>
 {
+/* if the browser kept an old copy of this page, get the new one (only before "click to enter", once per version) */
+const freshen = () => fetch(location.pathname, { cache: "no-cache" }).then(r => {
+  const m = r.ok && r.headers.get("last-modified"); if (!m) return;
+  let tried = null; try { tried = sessionStorage.getItem("fresh"); } catch { return; }
+  if (Date.parse(m) - Date.parse(document.lastModified) > 2000 && tried !== m && !document.body.classList.contains("in")) { sessionStorage.setItem("fresh", m); location.reload(); }
+}).catch(() => {});
+if (location.protocol === "https:") { freshen(); addEventListener("pageshow", e => { if (e.persisted) freshen(); }); }
+
 /* ======== EDIT YOUR STUFF HERE ======== */
 const CONFIG = {
   name: "EXOTIC",
