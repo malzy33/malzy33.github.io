@@ -102,6 +102,16 @@ h1{margin:0;font:800 clamp(30px,7vw,44px)/1.05 "Unbounded",sans-serif;letter-spa
 .player .t{flex:1;font-size:15px;overflow:hidden}
 .player .t span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .player .t small{color:var(--dim);font-size:13px}
+.player button.skip{width:34px;height:44px;background:none;color:var(--gold)}
+.player button.skip:hover,.player button.mute:hover{background:none;color:#fff}
+.bike{margin-top:14px;padding:16px;border-radius:16px;background:rgba(0,0,0,.34);border:1px solid var(--line);text-align:left}
+.bike h2{margin:0;font:700 17px/1.2 "Unbounded",sans-serif;color:#ffe3cc}
+.bike .sub{margin:4px 0 12px;font-size:13px;color:var(--dim)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.stats div{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.045);display:flex;flex-direction:column-reverse}
+.stats dt{font-size:13px;color:var(--dim)}
+.stats dd{margin:0;font:700 22px/1.2 "Space Grotesk",sans-serif;color:#ffb27a;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stats dd small{font-size:14px;font-weight:500;margin-left:3px;color:#ffd9bd}
 .bars{display:flex;gap:3px;align-items:flex-end;height:26px;flex:none}
 .bars i{width:4px;height:26px;background:linear-gradient(#ffd9a0,#ff7a2e);border-radius:2px;transform:scaleY(.12);transform-origin:50% 100%}
 .vol{display:flex;align-items:center;gap:2px;flex:none}
@@ -135,7 +145,7 @@ footer{margin-top:18px;font-size:13px;color:#a8978a}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);z-index:30;background:#241812;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
 #toast a{color:#ffb27a}
 #toast.on{pointer-events:auto;opacity:1;transform:translateX(-50%) translateY(0)}
-@media(max-width:600px){.card{padding:28px 18px 22px}.row{--h:200px}.row.vids{--h:270px}.vol input{width:56px}.pl{gap:8px}.nav.l{left:-8px}.nav.r{right:-8px}}
+@media(max-width:600px){.pl{flex-wrap:wrap;justify-content:space-between}.player .t{order:-1;flex:1 1 100%;text-align:center}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.card{padding:28px 18px 22px}.row{--h:200px}.row.vids{--h:270px}.vol input{width:56px}.pl{gap:8px}.nav.l{left:-8px}.nav.r{right:-8px}}
 </style>
 </head>
 <body>
@@ -163,9 +173,12 @@ footer{margin-top:18px;font-size:13px;color:#a8978a}
     <p class="bio" id="bio"></p>
     <div class="socials" id="socials"></div>
     <div class="gallery" id="gallery" aria-label="Videos and photos"></div>
+    <section class="bike" id="bike" hidden></section>
     <div class="player" id="player" hidden>
       <div class="pl">
+        <button class="skip" id="prev" aria-label="Previous song"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 5h2.600v14H6zM19 5v14L9 12z" fill="currentColor"/></svg></button>
         <button id="play" aria-label="Play or pause music"></button>
+        <button class="skip" id="next" aria-label="Next song"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15.400 5H18v14h-2.600zM5 5v14l10-7z" fill="currentColor"/></svg></button>
         <div class="t"><span id="song"></span><small id="artist"></small></div>
         <div class="bars" id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
         <div class="vol" id="vol"><button class="mute" id="mute" aria-label="Mute music"></button><input type="range" id="volr" min="0" max="100" aria-label="Volume"></div>
@@ -214,7 +227,14 @@ const CONFIG = {
     {photo:"media/fire2.jpg", shape:"3/4"},
     {photo:"media/fire.jpg", shape:"3/4"}
   ],
-  song: {file:"media/never-sleep.mp3", title:"never sleep", artist:"comehelpglo", start:0, beat:"media/never-sleep.json", drops:[4.8, 104.95]},   // already trimmed to start 12s in
+  songs: [   // plays in this order; drops = seconds where the big flash happens
+    {file:"media/never-sleep.mp3", title:"never sleep", artist:"comehelpglo", beat:"media/never-sleep.json", drops:[4.8, 104.95]},   // already trimmed to start 12s in
+    {file:"media/homecoming.mp3", title:"Homecoming", artist:"Kanye West", beat:"media/homecoming.json", drops:[14.75, 69.9, 92.05, 136.15]}
+  ],
+  bike: {name:"Stark VARG MX", sub:"100% electric", stats:[
+    ["power", 80, "hp"], ["wheel torque", 978, "Nm"], ["weight", 118, "kg"], ["battery", 7.2, "kWh"], ["full charge", 2, "hours"], ["suspension travel", 310, "mm"]
+  ]},
+  clock: {zone:"Australia/Brisbane", label:"QLD", lat:-27.47, lon:153.03},   // Brisbane city, not home
   footer: "@malzy.33 on tiktok",
   liveStatus: true,               // needs you to be in the Lanyard Discord server
   viewCounter: "q7vz2mkd84/views", // leave empty to turn off
@@ -361,16 +381,15 @@ const PAUSE = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 5h4v1
 let audio = null;
 /* what the music is doing right now; everything on the page reads this */
 const pump = { kick: 0, hit: false, drop: false };
-if (CONFIG.song.file) {
+const SONGS = CONFIG.songs || [];
+if (SONGS.length) {
   /* A plain audio element: works in every browser. It's started straight from the
      "click to enter" click, jumps to the start point, and loops back to it. */
-  const from = CONFIG.song.start || 0;
-  const el = new Audio(CONFIG.song.file + (from ? "#t=" + from : ""));
+  const el = new Audio(SONGS[0].file);
+  let cur = 0;
   el.preload = "auto";
   el.addEventListener("canplaythrough", loadBg, { once: true });
-  const seek = () => { if (el.currentTime < from - 0.5) { try { el.currentTime = from; } catch {} } };
-  el.addEventListener("loadedmetadata", seek); el.addEventListener("play", seek);
-  el.addEventListener("ended", () => { try { el.currentTime = from; } catch {} el.play().catch(() => {}); });
+  el.addEventListener("ended", () => { want = true; load(cur + 1, true); });
   const sync = () => { $("player").classList.toggle("playing", !el.paused); $("play").innerHTML = el.paused ? PLAY : PAUSE; };
   /* volume: remembered for next time. iPhones don't let pages set it, so it's hidden there */
   const fill = r => r.style.setProperty("--p", (r.value - r.min) / (r.max - r.min) * 100 + "%");
@@ -395,8 +414,18 @@ if (CONFIG.song.file) {
   $("seek").addEventListener("input", () => { drag = true; fill($("seek")); $("now").textContent = mmss($("seek").value / 1000 * el.duration); });
   $("seek").addEventListener("change", () => { drag = false; if (el.duration) el.currentTime = $("seek").value / 1000 * el.duration; });
   /* bars follow the song's real beat, measured ahead of time */
-  let beat = null; const bars = [...$("bars").children], lv = bars.map(() => 0);
-  if (CONFIG.song.beat) fetch(CONFIG.song.beat).then(r => r.ok ? r.json() : null).then(j => { beat = j; }).catch(() => {});
+  let beat = null; const beats = {}, bars = [...$("bars").children], lv = bars.map(() => 0);
+  const getBeat = () => {
+    const i = cur, f = SONGS[i].beat; beat = beats[i] || null;
+    if (f && !beat) fetch(f).then(r => r.ok ? r.json() : null).then(j => { beats[i] = j; if (cur === i) beat = j; }).catch(() => {});
+  };
+  const load = (i, play) => {
+    cur = (i + SONGS.length) % SONGS.length;
+    if (play || el.src.indexOf(SONGS[cur].file) < 0) { if (el.src.indexOf(SONGS[cur].file) < 0) el.src = SONGS[cur].file; else el.currentTime = 0; }
+    $("song").textContent = SONGS[cur].title || "now playing"; $("artist").textContent = SONGS[cur].artist || "";
+    getBeat(); lastAt = 0; lastBass = 0; tickTime();
+    if (play) el.play().catch(() => {});
+  };
   let lastBass = 0, lastAt = 0;
   const frame = dt => {
     pump.hit = pump.drop = false;
@@ -405,7 +434,7 @@ if (CONFIG.song.file) {
       const c = beat.data[(el.currentTime * beat.fps | 0) * beat.bands]; bass = c ? parseInt(c, 36) / 35 : 0;
       if (bass > .5 && lastBass <= .5) pump.hit = true;
       const a = lastAt, b = el.currentTime;
-      if (b > a && b - a < .6) for (const d of CONFIG.song.drops || []) if (a < d && b >= d) pump.drop = true;
+      if (b > a && b - a < .6) for (const d of SONGS[cur].drops || []) if (a < d && b >= d) pump.drop = true;
     }
     lastBass = bass; lastAt = el.currentTime;
     const want = Math.max(0, bass - .2) / .8;
@@ -424,6 +453,10 @@ if (CONFIG.song.file) {
   el.addEventListener("play", sync); el.addEventListener("pause", sync);
   el.addEventListener("playing", () => { if (audio.onstart) audio.onstart(); });
   let want = false;
+  /* skipping starts the new song, even if it was paused; "back" restarts first, like any music app */
+  $("next").addEventListener("click", () => { want = true; load(cur + 1, true); });
+  $("prev").addEventListener("click", () => { want = true; if (el.currentTime > 3 || SONGS.length < 2) { el.currentTime = 0; el.play().catch(() => {}); } else load(cur - 1, true); });
+  if (SONGS.length < 2) $("prev").hidden = $("next").hidden = true;
   audio = {
     get paused() { return el.paused; },
     play() { want = true; return el.play(); },
@@ -435,10 +468,45 @@ if (CONFIG.song.file) {
     if (want && el.paused && !e.target.closest(".player, #gallery, #zoom")) el.play().catch(() => {});
   });
   $("player").hidden = false;
-  $("song").textContent = CONFIG.song.title || "now playing";
-  $("artist").textContent = CONFIG.song.artist || "";
+  load(0, false);
   $("play").innerHTML = PLAY;
   $("play").addEventListener("click", () => { audio.paused ? audio.play().catch(() => {}) : audio.pause(); });
+}
+
+/* bike stats: numbers count up the first time you see them */
+if (CONFIG.bike) {
+  const B = CONFIG.bike, sec = $("bike");
+  sec.innerHTML = `<h2>${esc(B.name)}</h2><p class="sub">${esc(B.sub)}</p><dl class="stats">${B.stats.map(([n, v, u]) => `<div><dt>${esc(n)}</dt><dd><span>${esc(v)}</span><small>${esc(u)}</small></dd></div>`).join("")}</dl>`;
+  sec.hidden = false;
+  const io = new IntersectionObserver(es => {
+    if (!es[0].isIntersecting || !document.body.classList.contains("in")) return;
+    io.disconnect();
+    const t0 = performance.now(), out = [...sec.querySelectorAll("dd span")];
+    const run = t => {
+      const q = Math.min(Math.max(t - t0, 0) / 1300, 1), e = 1 - (1 - q) ** 3;
+      out.forEach((o, i) => { const v = B.stats[i][1]; o.textContent = q === 1 ? v : (v * e).toFixed(v % 1 ? 1 : 0); });
+      if (q < 1) requestAnimationFrame(run);
+    };
+    requestAnimationFrame(run);
+  }, { threshold: [.2, .5, .8, 1] });
+  io.observe(sec);
+}
+
+/* local time and weather, in a badge */
+if (CONFIG.clock) {
+  const C = CONFIG.clock, b = document.createElement("span"); b.className = "badge"; b.id = "clock"; $("badges").append(b);
+  let sky = "", icon = "🕒";
+  const paint = () => { b.innerHTML = `${icon} <b>${esc(new Intl.DateTimeFormat("en-AU", { timeZone: C.zone, hour: "numeric", minute: "2-digit" }).format(new Date()))}${esc(sky)}</b>`; };
+  const weather = () => {
+    if (document.visibilityState !== "visible") return;
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${C.lat}&longitude=${C.lon}&current=temperature_2m,weather_code,is_day`, { referrerPolicy: "no-referrer" }).then(r => r.ok ? r.json() : null).then(j => {
+      const c = j && j.current; if (!c || !isFinite(c.temperature_2m)) return;
+      const w = c.weather_code;
+      icon = w <= 1 ? (c.is_day ? "☀️" : "🌙") : w === 2 ? (c.is_day ? "⛅" : "☁️") : w === 3 ? "☁️" : w < 50 ? "🌫️" : w < 70 || (w > 79 && w < 83) ? "🌧️" : w < 80 || w < 90 ? "❄️" : "⛈️";
+      sky = " · " + Math.round(c.temperature_2m) + "°C"; paint();
+    }).catch(() => {});
+  };
+  paint(); setInterval(paint, 5000); weather(); setInterval(weather, 9e5);
 }
 
 /* click to enter */
