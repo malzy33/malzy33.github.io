@@ -24,7 +24,7 @@
    PICTURE: your avatar in a glowing ring, drifting embers behind, a photo strip below
    COLOUR and TYPE: near-black #07070c, ember orange #ff7a2e, pale flame #ffb27a; Unbounded for the name, Space Grotesk for text
    LAYOUT: one centred card on a full-screen animated background; "click to enter" first */
-:root{color-scheme:dark;--bg:#07070c;--card:rgba(18,11,8,.74);--ink:#f3f1f7;--dim:#c3b4a8;--acc:#ff7a2e;--gold:#ffb27a;--line:rgba(255,255,255,.09)}
+:root{color-scheme:dark;--bg:#07070c;--card:rgba(16,9,6,.86);--ink:#f3f1f7;--dim:#c3b4a8;--acc:#ff7a2e;--gold:#ffb27a;--line:rgba(255,255,255,.09)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
@@ -34,13 +34,32 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotes
 .smoke i:nth-child(1){opacity:.34}
 .smoke i:nth-child(2){opacity:.24;animation-duration:42s;animation-direction:reverse;background-position:500px 300px}
 @keyframes drift{to{transform:translate3d(-1400px,0,0)}}
-#bgvid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:brightness(.35) saturate(1.2)}
-#fx{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#bgvid{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:0;transition:opacity 1.2s;transform:scale(1.08);will-change:transform}
+#bgvid.on{opacity:1}
+#flare{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 108%,rgba(255,150,60,.75),rgba(255,90,20,.32) 38%,transparent 72%);will-change:opacity}
+#flash{position:fixed;inset:0;z-index:11;pointer-events:none;opacity:0;background:radial-gradient(circle,#ffe3bd,#ff8a3c);will-change:opacity}
+#burn{position:fixed;inset:0;width:100%;height:100%;z-index:9;pointer-events:none;display:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:12;pointer-events:none}
 .vignette{position:fixed;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 40%,transparent 35%,rgba(0,0,0,.5));pointer-events:none}
 main{position:relative;z-index:2;min-height:100%;display:grid;place-items:center;padding:48px 16px}
-.card{width:min(640px,100%);background:var(--card);border:1px solid var(--line);border-radius:28px;padding:36px 28px 26px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03);text-align:center;opacity:0;transform:translateY(70px) scale(.96);transition:opacity .9s ease .15s,transform 1.1s cubic-bezier(.16,1,.3,1) .15s}
+.card{width:min(640px,100%);background:var(--card);border:1px solid var(--line);border-radius:28px;padding:36px 28px 26px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03);text-align:center;opacity:0;transform:translateY(70px) scale(.96);transition:opacity .9s ease .4s,transform 1.1s cubic-bezier(.16,1,.3,1) .4s}
 body.in .card{opacity:1;transform:none}
-.avatar{width:128px;height:128px;margin:0 auto 18px;border-radius:50%;padding:4px;background:conic-gradient(from 0deg,rgba(255,170,110,.55),rgba(255,255,255,.12),rgba(255,170,110,.55));animation:spin 6s linear infinite;box-shadow:0 0 24px rgba(255,140,70,.18)}
+body.live .card{transition:none;will-change:transform}
+.shine,.edge{position:absolute;inset:0;border-radius:inherit;pointer-events:none;overflow:hidden}
+.shine i{position:absolute;left:-50%;top:0;width:200%;height:100%;opacity:.55;background:linear-gradient(105deg,transparent 40%,rgba(255,220,180,.13) 48%,rgba(255,235,210,.2) 50%,rgba(255,220,180,.13) 52%,transparent 60%);will-change:transform}
+.edge{inset:-1px;border:1px solid rgba(255,160,80,.9);box-shadow:0 0 46px rgba(255,110,30,.55),inset 0 0 46px rgba(255,110,30,.22);opacity:0;overflow:visible;will-change:opacity}
+.avwrap{position:relative;width:128px;margin:0 auto 18px}
+.ring{position:absolute;inset:-5px;border-radius:50%;border:3px solid #ff9a4a;box-shadow:0 0 34px 6px rgba(255,120,40,.75);opacity:0;will-change:transform,opacity}
+.dot{position:absolute;right:6px;bottom:6px;width:26px;height:26px;border-radius:50%;border:5px solid #140d0a;background:#80848e}
+.dot.online{background:#3ba55d}.dot.idle{background:#f0b232}.dot.dnd{background:#f23f43}
+.status{margin:8px auto 0;max-width:44ch;font-size:14px;color:#ffc79b;overflow-wrap:anywhere}
+.views{position:absolute;top:16px;right:18px;display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.views svg{width:17px;height:17px}
+.status[hidden],.dot[hidden],.views[hidden]{display:none}
+.hot{position:relative}
+.hot canvas{position:absolute;pointer-events:none;max-width:none}
+#enter b.hot,.card h1.hot{color:transparent;text-shadow:none;animation:none}
+.avatar{width:128px;height:128px;border-radius:50%;padding:4px;background:conic-gradient(from 0deg,rgba(255,170,110,.55),rgba(255,255,255,.12),rgba(255,170,110,.55));animation:spin 6s linear infinite;box-shadow:0 0 24px rgba(255,140,70,.18)}
 .avatar>div{width:100%;height:100%;border-radius:50%;background:#14141f center/cover;border:4px solid var(--bg);animation:spin 6s linear infinite reverse;display:grid;place-items:center;font:800 44px "Unbounded",sans-serif;color:var(--acc)}
 @keyframes spin{to{transform:rotate(360deg)}}
 h1{margin:0;font:800 clamp(30px,7vw,44px)/1.05 "Unbounded",sans-serif;letter-spacing:-.01em;color:#ece6e1;text-shadow:0 2px 14px rgba(0,0,0,.5)}
@@ -102,6 +121,7 @@ footer{margin-top:18px;font-size:13px;color:#a8978a}
 #enter:focus-visible{outline:none}
 @keyframes glow{0%,100%{text-shadow:0 0 22px rgba(255,120,40,.5),0 3px 16px rgba(0,0,0,.7)}50%{text-shadow:0 0 58px rgba(255,120,40,.95),0 3px 16px rgba(0,0,0,.7)}}
 @keyframes pulse{50%{opacity:.78}}
+#enter.burnt{transition-duration:.3s,0s;transition-delay:0s,.3s}
 #enter.gone{opacity:0;visibility:hidden;pointer-events:none}
 #zoom{position:fixed;inset:0;z-index:20;background:rgba(6,3,2,.92);display:none;place-items:center;padding:64px 16px 56px;touch-action:pan-y pinch-zoom}
 #zoom.on{display:grid}
@@ -115,23 +135,30 @@ footer{margin-top:18px;font-size:13px;color:#a8978a}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);z-index:30;background:#241812;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
 #toast a{color:#ffb27a}
 #toast.on{pointer-events:auto;opacity:1;transform:translateX(-50%) translateY(0)}
-@media(max-width:600px){.card{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(20,13,10,.78)}.card{padding:28px 18px 22px}.row{--h:200px}.row.vids{--h:270px}.vol input{width:56px}.pl{gap:8px}.nav.l{left:-8px}.nav.r{right:-8px}}
+@media(max-width:600px){.card{padding:28px 18px 22px}.row{--h:200px}.row.vids{--h:270px}.vol input{width:56px}.pl{gap:8px}.nav.l{left:-8px}.nav.r{right:-8px}}
 </style>
 </head>
 <body>
 <div id="bgimg"></div>
 <div class="smoke"><i></i><i></i></div>
-<video id="bgvid" muted loop playsinline preload="auto" aria-hidden="true"></video>
+<video id="bgvid" muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1"></video>
 <canvas id="fx"></canvas>
 <div class="vignette"></div>
+<div id="flare"></div>
+<div id="flash"></div>
+<canvas id="burn"></canvas>
 
 <div id="enter" role="button" tabindex="0" aria-label="Enter the page"><b id="bigname"></b><p>click to enter</p></div>
 
 <main>
   <div class="card" id="card">
-    <div class="avatar"><div id="av"></div></div>
+    <div class="edge" id="edge"></div>
+    <div class="shine" id="shine"><i></i></div>
+    <div class="views" id="views" hidden></div>
+    <div class="avwrap"><i class="ring" id="ring"></i><div class="avatar"><div id="av"></div></div><i class="dot" id="dot" hidden></i></div>
     <h1 id="name"></h1>
     <div class="typed" id="typed" aria-live="polite"></div>
+    <div class="status" id="status" hidden></div>
     <div class="badges" id="badges"></div>
     <p class="bio" id="bio"></p>
     <div class="socials" id="socials"></div>
@@ -166,7 +193,7 @@ const CONFIG = {
   avatar: "media/bike.webp",
   avatarSize: "", avatarPos: "",
   background: "media/fire2.jpg",
-  bgVideo: "",
+  bgVideo: "media/bg-wide.mp4", bgVideoPhone: "media/bg-tall.mp4",
   taglines: ["just chillin", "send it", "add me on discord: exotic0118"],
   badges: [["📍","QLD, Australia"],["🎮","Rust, Robrun & Siege"]],
   bio: "bikes are fun, karting's good, mostly just chillin.",
@@ -187,8 +214,10 @@ const CONFIG = {
     {photo:"media/fire2.jpg", shape:"3/4"},
     {photo:"media/fire.jpg", shape:"3/4"}
   ],
-  song: {file:"media/never-sleep.mp3", title:"never sleep", artist:"comehelpglo", start:0, beat:"media/never-sleep.json"},   // already trimmed to start 12s in
-  footer: "@malzy.33 on tiktok"
+  song: {file:"media/never-sleep.mp3", title:"never sleep", artist:"comehelpglo", start:0, beat:"media/never-sleep.json", drops:[4.8, 104.95]},   // already trimmed to start 12s in
+  footer: "@malzy.33 on tiktok",
+  liveStatus: true,               // needs you to be in the Lanyard Discord server
+  viewCounter: "q7vz2mkd84/views" // leave empty to turn off
 };
 /* ====================================== */
 
@@ -211,7 +240,13 @@ $("name").textContent = $("bigname").textContent = CONFIG.name;
 document.title = CONFIG.name;
 if (CONFIG.avatar) { const av = $("av").style; av.backgroundImage = `url("${CONFIG.avatar}")`; if (CONFIG.avatarSize) { av.backgroundSize = CONFIG.avatarSize; av.backgroundPosition = CONFIG.avatarPos; } }
 else $("av").textContent = (CONFIG.name[0] || "?").toUpperCase();
-if (CONFIG.bgVideo) $("bgvid").src = CONFIG.bgVideo; else $("bgvid").remove();
+const bgv = $("bgvid");
+/* the background video waits for the song to be loaded, so it never slows the song down */
+const loadBg = () => {
+  if (!CONFIG.bgVideo || bgv.src || (navigator.connection && navigator.connection.saveData)) return;
+  bgv.src = innerHeight > innerWidth ? CONFIG.bgVideoPhone || CONFIG.bgVideo : CONFIG.bgVideo;
+};
+bgv.addEventListener("playing", () => { if (document.body.classList.contains("lite")) return; bgv.classList.add("on"); setTimeout(() => { if (bgv.classList.contains("on")) $("bgimg").style.visibility = "hidden"; }, 1400); });
 if (CONFIG.background) $("bgimg").style.backgroundImage = `url("${CONFIG.background}")`;
 /* each letter sits in place, invisible, until typeBio() fades it in */
 const bioChars = [...CONFIG.bio].map(c => { const e = document.createElement("span"); e.textContent = c; return e; });
@@ -317,18 +352,21 @@ document.addEventListener("keydown", e => {
 });
 /* only the clips you can see are playing */
 const clipWatch = new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause(); }, { threshold: .15 });
-const playClips = () => { for (const v of document.querySelectorAll("#gallery video")) clipWatch.observe(v); const b = $("bgvid"); if (b) b.play().catch(() => {}); };
+const playClips = () => { for (const v of document.querySelectorAll("#gallery video")) clipWatch.observe(v); loadBg(); if (bgv.src) bgv.play().catch(() => {}); };
 
 /* music */
 const PLAY = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
 const PAUSE = '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
 let audio = null;
+/* what the music is doing right now; everything on the page reads this */
+const pump = { kick: 0, hit: false, drop: false };
 if (CONFIG.song.file) {
   /* A plain audio element: works in every browser. It's started straight from the
      "click to enter" click, jumps to the start point, and loops back to it. */
   const from = CONFIG.song.start || 0;
   const el = new Audio(CONFIG.song.file + (from ? "#t=" + from : ""));
   el.preload = "auto";
+  el.addEventListener("canplaythrough", loadBg, { once: true });
   const seek = () => { if (el.currentTime < from - 0.5) { try { el.currentTime = from; } catch {} } };
   el.addEventListener("loadedmetadata", seek); el.addEventListener("play", seek);
   el.addEventListener("ended", () => { try { el.currentTime = from; } catch {} el.play().catch(() => {}); });
@@ -358,7 +396,19 @@ if (CONFIG.song.file) {
   /* bars follow the song's real beat, measured ahead of time */
   let beat = null; const bars = [...$("bars").children], lv = bars.map(() => 0);
   if (CONFIG.song.beat) fetch(CONFIG.song.beat).then(r => r.ok ? r.json() : null).then(j => { beat = j; }).catch(() => {});
+  let lastBass = 0, lastAt = 0;
   const frame = dt => {
+    pump.hit = pump.drop = false;
+    let bass = 0;
+    if (beat && !el.paused) {
+      const c = beat.data[(el.currentTime * beat.fps | 0) * beat.bands]; bass = c ? parseInt(c, 36) / 35 : 0;
+      if (bass > .5 && lastBass <= .5) pump.hit = true;
+      const a = lastAt, b = el.currentTime;
+      if (b > a && b - a < .6) for (const d of CONFIG.song.drops || []) if (a < d && b >= d) pump.drop = true;
+    }
+    lastBass = bass; lastAt = el.currentTime;
+    const want = Math.max(0, bass - .2) / .8;
+    pump.kick = want > pump.kick ? pump.kick + (want - pump.kick) * (1 - Math.exp(-dt * 40)) : pump.kick * Math.exp(-dt * 4.5);
     const f = beat ? el.currentTime * beat.fps : 0, i = f | 0, u = f - i;
     bars.forEach((b, n) => {
       let v = 0;
@@ -391,11 +441,14 @@ if (CONFIG.song.file) {
 }
 
 /* click to enter */
-let startTag = () => {};
+let startTag = () => {}, startBurn = () => false, tiltOn = false;
 /* The song gets the connection first; the clips start once it's playing (or after a moment). */
-const enter = () => {
+const enter = e => {
   if (document.body.classList.contains("in")) return;
-  document.body.classList.add("in"); $("enter").classList.add("gone");
+  document.body.classList.add("in");
+  if (startBurn(e && e.clientX ? e.clientX : innerWidth / 2, e && e.clientY ? e.clientY : innerHeight / 2)) $("enter").classList.add("burnt");
+  $("enter").classList.add("gone");
+  setTimeout(() => { document.body.classList.add("live"); tiltOn = true; }, 1700);
   typeBio(); startTag();
   if (!audio) return playClips();
   audio.play().catch(() => {});
@@ -438,9 +491,160 @@ $("enter").addEventListener("keydown", e => { if (e.key === "Enter" || e.key ===
   for (const e of document.querySelectorAll(".smoke i")) e.style.backgroundImage = `url(${c.toDataURL()})`;
 }
 
-/* the fire shifts a little with the mouse */
+/* ---- WebGL fire. If a browser can't do it, the plain glowing name and a normal fade are used ---- */
+const NOISE = `precision highp float;
+float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n2(p);p=p*2.03+17.7;a*=.5;}return v;}
+`;
+const program = (canvas, frag, names) => {
+  const gl = canvas.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true, failIfMajorPerformanceCaveat: true });
+  if (!gl) return null;
+  const pr = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, "attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}"], [gl.FRAGMENT_SHADER, NOISE + frag]]) {
+    const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(sh)); return null; }
+    gl.attachShader(pr, sh);
+  }
+  gl.bindAttribLocation(pr, 0, "a"); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const u = {}; for (const k of names) u[k] = gl.getUniformLocation(pr, k);
+  const image = src => {
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  };
+  return { gl, u, image, draw: () => gl.drawArrays(gl.TRIANGLES, 0, 3), end: () => { const x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } };
+};
+
+/* the name, burning */
+const FLAMES = `uniform sampler2D m;uniform vec2 r;uniform float t,k,em;
+void main(){
+  vec2 uv=gl_FragCoord.xy/r; vec2 p=gl_FragCoord.xy/em;
+  float n=fbm(vec2(p.x*3.2,p.y*1.5-t*2.)), n3=fbm(vec2(p.x*7.+9.,p.y*3.-t*3.4));
+  float tall=(1.15+.45*k)*em/r.y, heat=0., j=h(gl_FragCoord.xy+fract(t)*61.);
+  float sway=n2(vec2(p.x*2.2,p.y*2.-t*1.9))-.5, sw2=n2(vec2(p.x*6.,p.y*5.-t*3.6))-.5;
+  for(int i=0;i<24;i++){ float f=(float(i)+.25+j*.5)/24.; heat=max(heat,texture2D(m,uv+vec2((sway*.8+sw2*.3)*f*sqrt(f)*em/r.x,-f*tall)).a*(1.-f)); }
+  /* tongues: the further above a letter, the more the noise eats it away */
+  float fl=smoothstep(.0,.36,(n*.85+n3*.4)-(1.-heat)*.78-.02)*smoothstep(0.,.12,heat);
+  fl*=smoothstep(1.,.86,uv.y);
+  vec3 fc=mix(vec3(.75,.1,.0),vec3(1.,.42,.06),smoothstep(0.,.55,fl)); fc=mix(fc,vec3(1.,.72,.28),smoothstep(.6,1.,fl)*n3);
+  float a=texture2D(m,uv).a;
+  float q=fbm(vec2(p.x*2.4,p.y*2.-t*1.25)), q2=fbm(vec2(p.x*6.,p.y*4.-t*2.4)), z=q*.75+q2*.45;
+  vec3 lc=mix(vec3(1.,.5,.1),vec3(1.,.8,.36),smoothstep(.3,.58,z)); lc=mix(lc,vec3(1.,.97,.86),smoothstep(.5,.78,z));
+  lc+=k*.16;
+  float sh=max(texture2D(m,uv+vec2(1.5,0.)/r).a,max(texture2D(m,uv-vec2(1.5,0.)/r).a,max(texture2D(m,uv+vec2(0.,1.5)/r).a,texture2D(m,uv-vec2(0.,1.5)/r).a)));
+  fc*=mix(vec3(1.),vec3(.62,.38,.3),smoothstep(.55,1.,heat)); fc=mix(fc,vec3(.4,.05,0.),sh*(1.-a)*.4);
+  float fa=max(fl*.85,sh*.35);
+  vec3 c=mix(fc*fa,lc,a); gl_FragColor=vec4(min(c,1.),mix(fa,1.,a));
+}`;
+const burning = [];
+const ignite = host => {
+  const text = host.textContent, c = document.createElement("canvas");
+  let P, em = 0, seen = true;
+  const fit = () => {
+    const fs = parseFloat(getComputedStyle(host).fontSize), d = Math.min(devicePixelRatio || 1, 1.5);
+    const g0 = document.createElement("canvas"), g = g0.getContext("2d");
+    g.font = `800 ${fs * d}px Unbounded`;
+    const w = g.measureText(text).width / d, W = Math.ceil(w + fs * 1.1), H = Math.ceil(fs * 2.2);
+    c.width = g0.width = W * d; c.height = g0.height = H * d;
+    c.style.cssText = `width:${W}px;height:${H}px;left:calc(50% - ${W / 2}px);bottom:${-fs * .22}px`;
+    g.font = `800 ${fs * d}px Unbounded`; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillStyle = "#fff";
+    g.fillText(text, c.width / 2, c.height - fs * d * .39);
+    em = fs * d;
+    if (!P) { P = program(c, FLAMES, ["r", "t", "k", "em"]); if (!P) return false; }
+    P.gl.viewport(0, 0, c.width, c.height); P.image(g0);
+    P.gl.uniform2f(P.u.r, c.width, c.height); P.gl.uniform1f(P.u.em, em);
+    return true;
+  };
+  if (!fit()) return;
+  host.append(c); host.classList.add("hot");
+  let w0 = innerWidth;
+  const refit = () => { if (innerWidth !== w0) { w0 = innerWidth; fit(); } };
+  addEventListener("resize", refit);
+  const io = new IntersectionObserver(e => { seen = e[0].isIntersecting; }); io.observe(c);
+  c.addEventListener("webglcontextlost", () => { host.classList.remove("hot"); c.remove(); me.dead = true; });
+  const me = { host, draw(now) { if (!seen) return; P.gl.uniform1f(P.u.t, now % 1000); P.gl.uniform1f(P.u.k, pump.kick); P.draw(); },
+    end() { me.dead = true; io.disconnect(); removeEventListener("resize", refit); c.remove(); P.end(); } };
+  burning.push(me);
+};
+(document.fonts && document.fonts.load ? Promise.race([document.fonts.load('800 44px "Unbounded"'), new Promise(r => setTimeout(r, 4000))]) : Promise.resolve()).then(() => {
+  if (!document.body.classList.contains("in")) ignite($("bigname"));
+  ignite($("name"));
+}).catch(() => {});
+
+/* click to enter: the first screen burns away from where you clicked */
+let burn = null;
+{
+  const BURN = `uniform sampler2D im;uniform vec2 r,c,o,s;uniform float q,R;
+  void main(){
+    vec2 P=vec2(gl_FragCoord.x,r.y-gl_FragCoord.y);
+    float d=length(P-c)/R, n=fbm(P/r.y*4.)+.35*fbm(P/r.y*17.);
+    float e=q*1.75-(d*.95+n*.55);
+    vec2 t=(P-o)/s; vec3 pic=texture2D(im,vec2(t.x,1.-t.y)).rgb*.85;
+    vec2 v=(gl_FragCoord.xy/r-.5)*1.41; float g=length(v);
+    float dk=g<.45?mix(.72,.42,g/.45):mix(.42,.7,clamp((g-.45)/.55,0.,1.));
+    pic=mix(pic,vec3(.031,.016,.008),dk);
+    pic*=smoothstep(-.012,-.15,e)*.94+.06;
+    float rim=smoothstep(-.085,-.01,e);
+    float tip=smoothstep(-.03,0.,e);
+    float fk=.75+.5*n2(P/r.y*22.+q*30.);
+    vec3 col=pic+rim*vec3(1.,.33,.04)*fk+tip*vec3(1.,.72,.35);
+    float a=1.;
+    if(e>0.){ a=exp(-e*34.); col=mix(vec3(1.,.36,.06),vec3(1.,.85,.5),a*a)*a; gl_FragColor=vec4(min(col,1.),a*.9); return; }
+    gl_FragColor=vec4(min(col,1.),1.);
+  }`;
+  const bc = $("burn"), img = new Image();
+  let B = null;
+  img.onload = () => { B = program(bc, BURN, ["r", "c", "o", "s", "q", "R"]); if (B) B.image(img); };
+  if (CONFIG.background) img.src = CONFIG.background;
+  startBurn = (x, y) => {
+    if (!B) return false;
+    const d = Math.min(devicePixelRatio || 1, 1.25), w = innerWidth, hh = innerHeight;
+    bc.width = w * d; bc.height = hh * d; B.gl.viewport(0, 0, bc.width, bc.height);
+    /* line the picture up with the background behind it */
+    const k = Math.max(w / img.width, hh / img.height), iw = img.width * k, ih = img.height * k;
+    const tx = -14 - px * 28, ty = -py * 26;
+    const R = Math.max(...[[0, 0], [w, 0], [0, hh], [w, hh]].map(([a, b]) => Math.hypot(a - x, b - y)));
+    B.gl.uniform2f(B.u.r, bc.width, bc.height); B.gl.uniform2f(B.u.c, x * d, y * d); B.gl.uniform1f(B.u.R, R * d);
+    B.gl.uniform2f(B.u.o, (tx + 1.25 * (w - iw) * .5) * d, (ty + hh / 2 + 1.25 * ((hh - ih) * .38 - hh / 2)) * d);
+    B.gl.uniform2f(B.u.s, 1.25 * iw * d, 1.25 * ih * d);
+    B.gl.uniform1f(B.u.q, 0); B.draw(); bc.style.display = "block";
+    let t = 0;
+    burn = dt => {
+      t += dt; const q = Math.min(t / 1.9, 1), e = .13 + .87 * q * (.35 + .65 * q);
+      B.gl.uniform1f(B.u.q, e * 1.06); B.draw();
+      for (let i = 0; i < 4; i++) { const a = Math.random() * 6.28, rr = R * e * 1.15; const sx = x + Math.cos(a) * rr, sy = y + Math.sin(a) * rr;
+        if (sx > 0 && sx < w && sy > 0 && sy < hh) spark(sx, sy, (Math.random() - .5) * 90, -40 - Math.random() * 130, .5 + Math.random() * .8, 6 + Math.random() * 10); }
+      if (q >= 1) { burn = null; bc.remove(); B.end(); }
+    };
+    return true;
+  };
+}
+
+/* the background and card lean a little with the mouse */
 const bg = $("bgimg"); let mx = 0, my = 0, px = 0, py = 0;
-if (matchMedia("(hover: hover)").matches) addEventListener("mousemove", e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; }, { passive: true });
+const mouse = matchMedia("(hover: hover) and (pointer: fine)").matches;
+let trailX = null, trailY = 0;
+if (mouse) addEventListener("mousemove", e => {
+  mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5;
+  /* sparks follow the mouse, spaced by how far it moved */
+  if (trailX === null) { trailX = e.clientX; trailY = e.clientY; }
+  const dx = e.clientX - trailX, dy = e.clientY - trailY, n = Math.min(Math.hypot(dx, dy) / 9 | 0, 10);
+  for (let i = 1; i <= n; i++) spark(trailX + dx * i / n, trailY + dy * i / n, (Math.random() - .5) * 46, -14 - Math.random() * 52, .35 + Math.random() * .5, 6 + Math.random() * 9);
+  if (n) { trailX = e.clientX; trailY = e.clientY; }
+}, { passive: true });
+addEventListener("pointerdown", e => { if (!e.target.closest("input")) burst(e.clientX, e.clientY, 26, 260); }, { passive: true });
+
+/* sparks: trail, clicks, beat and drop */
+const sparks = [];
+const spark = (x, y, vx, vy, life, r) => { if (sparks.length < 420) sparks.push({ x, y, vx, vy, t: 0, life, r, k: Math.random() * 3 | 0 }); };
+const burst = (x, y, n, v) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, q = v * (.25 + Math.random() * .9); spark(x, y, Math.cos(a) * q, Math.sin(a) * q - v * .25, .4 + Math.random() * .7, 6 + Math.random() * 12); } };
 
 /* falling embers: glow drawn once into small images, so each frame is cheap */
 const cv = $("fx"), cx = cv.getContext("2d");
@@ -456,29 +660,120 @@ const glows = [sprite("#ffd9a0", "rgba(255,120,30,.55)"), sprite("#ff9a4a", "rgb
 const dots = Array.from({ length: 80 }, () => { const z = Math.random() ** 2; return {
   x: Math.random(), y: Math.random(), z, r: 5 + z * 13, v: .035 + z * .085 + Math.random() * .02,
   p: Math.random() * 6.28, f: .6 + Math.random() * 1.2, k: Math.random() * 3 | 0 }; });
-let lastT = 0;
+let lastT = 0, shake = 0, flash = 0, perfT = 0, perfN = 0, ringS = 0;
+const mainEl = document.querySelector("main"), card = $("card"), shineI = $("shine").firstChild;
+const set = (e, k, v) => { if (e["_" + k] !== v) { e["_" + k] = v; e.style[k] = v; } };
 const draw = (t = 0) => {
-  const dt = Math.min((t - lastT) / 1000, .07), now = t / 1000; lastT = t;   // same speed on every screen
-  const wind = Math.sin(now * .25) * .012;
-  if (Math.abs(mx - px) + Math.abs(my - py) > .001) {
-    const ease = 1 - Math.exp(-dt * 4); px += (mx - px) * ease; py += (my - py) * ease;
-    bg.style.transform = `translate3d(${(-14 - px * 28).toFixed(2)}px,${(-py * 26).toFixed(2)}px,0) scale(1.25)`;
-  }
+  const gap = (t - lastT) / 1000, dt = Math.min(gap, .07), now = t / 1000; lastT = t;   // same speed on every screen
+  const wind = Math.sin(now * .25) * .012, entered = document.body.classList.contains("in");
   if (audio) audio.frame(dt);
+  const k = pump.kick;
+  /* a slow device drops the video background and half the embers instead of lagging */
+  if (tiltOn && document.visibilityState === "visible" && gap < .5) {
+    perfT += gap; perfN++;
+    if (perfT > 4) { if (perfN / perfT < 36) lite(); perfT = perfN = 0; }
+  } else perfT = perfN = 0;
+
+  const ease = 1 - Math.exp(-dt * 4); px += (mx - px) * ease; py += (my - py) * ease;
+  shake *= Math.exp(-dt * 4.2); flash *= Math.exp(-dt * 4.5); if (shake < .05) shake = 0; if (flash < .004) flash = 0;
+  if (pump.hit && entered) {
+    for (let i = 0; i < 16; i++) spark(Math.random() * innerWidth, innerHeight + 8, (Math.random() - .5) * 80, -240 - Math.random() * 420, .7 + Math.random() * .9, 7 + Math.random() * 13);
+    const b = $("name").getBoundingClientRect();
+    if (b.bottom > 0) for (let i = 0; i < 8; i++) spark(b.left + b.width * (.15 + Math.random() * .7), b.top + b.height * .4, (Math.random() - .5) * 90, -60 - Math.random() * 150, .5 + Math.random() * .6, 5 + Math.random() * 8);
+  }
+  if (pump.drop && entered) {
+    shake = 15; flash = .5;
+    burst(innerWidth / 2, innerHeight / 2, 120, 900);
+    for (let i = 0; i < 90; i++) spark(Math.random() * innerWidth, innerHeight + 8, (Math.random() - .5) * 160, -420 - Math.random() * 700, .9 + Math.random(), 9 + Math.random() * 18);
+  }
+  const ox = shake ? (Math.random() - .5) * 2 * shake : 0, oy = shake ? (Math.random() - .5) * 2 * shake : 0;
+  const vidOn = bgv.classList.contains("on");
+  set(bg, "transform", `translate3d(${(-14 - px * 28 - ox * .5).toFixed(1)}px,${(-py * 26 - oy * .5).toFixed(1)}px,0) scale(${(1.25 + k * .012).toFixed(4)})`);
+  if (vidOn) set(bgv, "transform", `translate3d(${(-px * 26 - ox * .5).toFixed(1)}px,${(-py * 20 - oy * .5).toFixed(1)}px,0) scale(${(1.08 + k * .022).toFixed(4)})`);
+  set(mainEl, "transform", shake ? `translate(${ox.toFixed(1)}px,${oy.toFixed(1)}px)` : "");
+  set($("flash"), "opacity", flash.toFixed(3));
+  set($("flare"), "opacity", entered ? (k * .8).toFixed(3) : "0");
+  set($("edge"), "opacity", (k * .9).toFixed(3));
+  set($("ring"), "opacity", (k * .95).toFixed(3));
+  set($("ring"), "transform", `scale(${(1 + k * .09).toFixed(3)})`);
+  if (tiltOn && mouse) {
+    set(card, "transform", Math.abs(px) + Math.abs(py) < .004 ? "" : `perspective(1400px) rotateY(${(px * 9).toFixed(2)}deg) rotateX(${(-py * 4).toFixed(2)}deg)`);
+    set(shineI, "transform", `translate3d(${(-px * 45).toFixed(2)}%,0,0)`);
+  }
+  for (const f of burning) if (!f.dead) f.draw(now);
+  if (entered && burning.length && burning[0].host === $("bigname") && !burning[0].dead && getComputedStyle($("enter")).visibility === "hidden") burning[0].end();
+  if (burn) burn(dt);
+
   cx.clearRect(0, 0, W, H);
   cx.globalCompositeOperation = "lighter";
   for (const d of dots) {
-    d.y += d.v * dt;
+    d.y += d.v * dt * (1 + k * 1.2);
     d.x += (wind + Math.sin(now * d.f + d.p) * .016) * dt * (1 + d.z);
     if (d.y > 1.04) { d.y = -.04; d.x = Math.random(); }
     if (d.x < -.04) d.x = 1.04; else if (d.x > 1.04) d.x = -.04;
-    const q = d.r * dpr, cool = 1 - d.y * .45;   // they cool down as they fall
-    cx.globalAlpha = (.4 + d.z * .6) * cool * (.75 + .25 * Math.sin(now * 5 * d.f + d.p));
+    const q = d.r * dpr * (1 + k * .5), cool = 1 - d.y * .45;   // they cool down as they fall
+    cx.globalAlpha = Math.min(1, (.4 + d.z * .6) * cool * (.75 + .25 * Math.sin(now * 5 * d.f + d.p)) * (1 + k * .5));
     cx.drawImage(glows[d.k], d.x * W - q / 2, d.y * H - q / 2, q, q);
+  }
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i]; s.t += dt;
+    if (s.t >= s.life) { sparks[i] = sparks[sparks.length - 1]; sparks.pop(); continue; }
+    const drag = Math.exp(-dt * 1.6); s.vx *= drag; s.vy = s.vy * drag + 60 * dt;
+    s.x += s.vx * dt; s.y += s.vy * dt;
+    const left = 1 - s.t / s.life, q = s.r * dpr * (.35 + .65 * left);
+    cx.globalAlpha = left;
+    cx.drawImage(glows[s.k], s.x * dpr - q / 2, s.y * dpr - q / 2, q, q);
   }
   requestAnimationFrame(draw);
 };
-draw();
+const lite = () => {
+  if (document.body.classList.contains("lite")) return;
+  document.body.classList.add("lite");
+  bgv.classList.remove("on"); $("bgimg").style.visibility = ""; bgv.pause(); bgv.removeAttribute("src"); bgv.load();
+  dots.length = 40;
+  for (const e of document.querySelectorAll(".smoke i")) e.style.display = "none";
+};
+
+/* view counter: each visitor counts once a day */
+if (CONFIG.viewCounter) {
+  const day = new Date().toDateString();
+  let seen = null; try { seen = localStorage.getItem("seen"); } catch {}
+  const count = location.hostname.endsWith("github.io") && !location.search.includes("test") && seen !== day;
+  fetch(`https://abacus.jasoncameron.dev/${count ? "hit" : "get"}/${CONFIG.viewCounter}`, { referrerPolicy: "no-referrer" }).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j || !(j.value > 0)) return;
+    if (count) try { localStorage.setItem("seen", day); } catch {}
+    $("views").innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7-10-7-10-7z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>${Number(j.value).toLocaleString()}<span hidden>views</span>`;
+    $("views").setAttribute("aria-label", j.value + " views"); $("views").hidden = false;
+  }).catch(() => {});
+}
+
+/* live Discord status, once the account is in the Lanyard server */
+if (CONFIG.liveStatus && dc) {
+  const WORD = { online: "online", idle: "idle", dnd: "do not disturb", offline: "offline" };
+  let last = null;
+  const ago = ms => { const m = Math.max(0, (Date.now() - ms) / 60000 | 0); return m < 1 ? "" : m < 60 ? ` · ${m}m` : ` · ${m / 60 | 0}h ${m % 60}m`; };
+  const paint = () => {
+    const d = last; if (!d) return;
+    const st = WORD[d.discord_status] ? d.discord_status : "offline", acts = d.activities || [];
+    const game = acts.find(a => a.type === 0) || acts.find(a => a.type === 1), own = acts.find(a => a.type === 4 && a.state);
+    let text = WORD[st];
+    if (game) text += " · playing " + game.name + (game.timestamps && game.timestamps.start ? ago(game.timestamps.start) : "");
+    else if (d.listening_to_spotify && d.spotify) text += ` · listening to ${d.spotify.song}`;
+    else if (own) text += " · " + own.state;
+    $("dot").className = "dot " + st; $("dot").hidden = false;
+    $("status").textContent = text; $("status").hidden = false;
+  };
+  const poll = async () => {
+    if (document.visibilityState === "visible") try {
+      const r = await fetch("https://api.lanyard.rest/v1/users/" + dc.id, { referrerPolicy: "no-referrer" });
+      if (r.status === 404) return;                       // not in the server yet: show nothing
+      const j = await r.json(); if (j.success) { last = j.data; paint(); }
+    } catch {}
+    setTimeout(poll, 30000);
+  };
+  poll();
+}
+requestAnimationFrame(draw);
 }
 </script>
 </body>
