@@ -40,7 +40,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Space Grotes
 #flash{position:fixed;inset:0;z-index:11;pointer-events:none;opacity:0;background:radial-gradient(circle,#ffe3bd,#ff8a3c);will-change:opacity}
 #burn{position:fixed;inset:0;width:100%;height:100%;z-index:9;pointer-events:none;display:none}
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:12;pointer-events:none}
-.vignette{position:fixed;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 40%,transparent 35%,rgba(0,0,0,.25));pointer-events:none}
+.vignette{position:fixed;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 40%,transparent 35%,rgba(0,0,0,.5));pointer-events:none}
 main{position:relative;z-index:2;min-height:100%;display:grid;place-items:center;padding:48px 16px}
 .card{width:min(640px,100%);background:var(--card);border:1px solid var(--line);border-radius:28px;padding:36px 28px 26px;position:relative;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.03);text-align:center;opacity:0;transform:translateY(70px) scale(.96);transition:opacity .9s ease .4s,transform 1.1s cubic-bezier(.16,1,.3,1) .4s}
 body.in .card{opacity:1;transform:none}
@@ -193,7 +193,7 @@ const CONFIG = {
   avatar: "media/bike.webp",
   avatarSize: "", avatarPos: "",
   background: "media/fire2.jpg",
-  bgVideo: "media/real-wide.mp4", bgVideoPhone: "media/real-tall.mp4",
+  bgVideo: "", bgVideoPhone: "",
   taglines: ["just chillin", "send it", "add me on discord: exotic0118"],
   badges: [["📍","QLD, Australia"],["🎮","Rust, Robrun & Siege"]],
   bio: "bikes are fun, karting's good, mostly just chillin.",
@@ -692,7 +692,7 @@ const draw = (t = 0) => {
   if (vidOn) set(bgv, "transform", `translate3d(${(-px * 26 - ox * .5).toFixed(1)}px,${(-py * 20 - oy * .5).toFixed(1)}px,0) scale(${(1.08 + k * .022).toFixed(4)})`);
   set(mainEl, "transform", shake ? `translate(${ox.toFixed(1)}px,${oy.toFixed(1)}px)` : "");
   set($("flash"), "opacity", flash.toFixed(3));
-  set($("flare"), "opacity", entered ? (k * .35).toFixed(3) : "0");
+  set($("flare"), "opacity", entered ? (k * .8).toFixed(3) : "0");
   set($("edge"), "opacity", (k * .9).toFixed(3));
   set($("ring"), "opacity", (k * .95).toFixed(3));
   set($("ring"), "transform", `scale(${(1 + k * .09).toFixed(3)})`);
